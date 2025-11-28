@@ -68,7 +68,7 @@ export default async function RootLayout({
             `,
             }}
           />
-          <Script src="http://localhost:3000/widget.js" />
+          <script src="http://localhost:3000/widget.js?project_id=67812a8e-fdca-463c-a3e7-4983a4a0fee3"></script>
         </ThemeProvider>
       </body>
     </html>

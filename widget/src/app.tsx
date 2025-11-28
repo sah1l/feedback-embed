@@ -5,6 +5,8 @@ import './app.css';
 // TODO: Make this configurable via env or build
 const API_URL = 'http://localhost:3000/api/feedback';
 
+type ToastType = 'success' | 'error' | null;
+
 export function App() {
   const [isOpen, setIsOpen] = useState(false);
   const [screenshot, setScreenshot] = useState<string | null>(null);
@@ -12,6 +14,7 @@ export function App() {
   const [feedbackType, setFeedbackType] = useState('feedback');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [toast, setToast] = useState<{ type: ToastType; message: string } | null>(null);
 
   useEffect(() => {
     // Expose API to window
@@ -37,6 +40,11 @@ export function App() {
       external_user_id: config.external_user_id,
       additional_info: config.additional_info
     };
+  };
+
+  const showToast = (type: ToastType, message: string) => {
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 3000);
   };
 
   const handleSubmit = async (e: Event) => {
@@ -71,13 +79,14 @@ export function App() {
         throw new Error('Failed to submit feedback');
       }
 
-      setIsOpen(false);
+      showToast('success', 'Feedback submitted successfully!');
       setMessage('');
       setScreenshot(null);
-      alert('Feedback submitted!');
+      // Close after a short delay to let user see the success toast
+      setTimeout(() => setIsOpen(false), 1500);
     } catch (err) {
       console.error('Submission failed:', err);
-      alert('Failed to submit feedback. Please try again.');
+      showToast('error', 'Failed to submit feedback. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -88,6 +97,9 @@ export function App() {
     try {
       const dataUrl = await toPng(document.body, {
         cacheBust: false,
+        skipFonts: true,
+        // Use a transparent 1x1 pixel as placeholder for images that fail to load (CORS issues)
+        imagePlaceholder: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
         filter: (node) => {
           // Exclude the widget container
           if (node instanceof HTMLElement && node.id === 'offsprint-feedback-widget') {
@@ -98,9 +110,10 @@ export function App() {
       });
 
       setScreenshot(dataUrl);
+      showToast('success', 'Screenshot captured successfully!');
     } catch (error) {
       console.error('Screenshot failed:', error);
-      alert('Screenshot capture failed due to browser security restrictions (CORS). You can upload an image manually.');
+      showToast('error', 'Screenshot capture failed. You can upload an image manually.');
     } finally {
       setIsCapturing(false);
     }
@@ -119,13 +132,36 @@ export function App() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const config = window.FEEDBACK_CONFIG || {};
+  const config = (window.FEEDBACK_CONFIG || {}) as any;
   const hideButton = config.hide_default_button;
 
   if (isOpen) {
     return (
       <div className="fixed bottom-4 right-4 z-50 font-sans">
         <div className="bg-white rounded-lg shadow-xl w-80 overflow-hidden border border-gray-200 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          {/* Toast Notification */}
+          {toast && (
+            <div
+              className={`absolute top-2 left-2 right-2 p-3 rounded-md shadow-lg z-10 animate-in fade-in slide-in-from-top-2 duration-200 ${toast.type === 'success'
+                ? 'bg-green-50 border border-green-200 text-green-800'
+                : 'bg-red-50 border border-red-200 text-red-800'
+                }`}
+            >
+              <div className="flex items-center gap-2">
+                {toast.type === 'success' ? (
+                  <svg className="h-5 w-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                ) : (
+                  <svg className="h-5 w-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                )}
+                <span className="text-sm font-medium">{toast.message}</span>
+              </div>
+            </div>
+          )}
+
           <div className="bg-indigo-600 p-4 flex justify-between items-center">
             <div className="flex items-center gap-2">
               <svg className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

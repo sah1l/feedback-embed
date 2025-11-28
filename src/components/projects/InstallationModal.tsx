@@ -19,7 +19,7 @@ export default function InstallationModal({ isOpen, onClose, projectId }: Instal
     project_id: "${projectId}"
   };
 </script>
-<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/widget.js"></script>`
+<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/widget.js?project_id=${projectId}"></script>`
 
     const userCode = `// Option 1: Direct Config (Recommended for SSR)
 <script>
