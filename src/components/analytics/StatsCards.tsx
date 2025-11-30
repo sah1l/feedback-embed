@@ -1,16 +1,24 @@
 "use client"
 
-import { MessageSquare, Bug, Lightbulb, Activity } from 'lucide-react'
+import { MessageSquare, Bug, Lightbulb, Activity, AlertCircle } from 'lucide-react'
 
 interface StatsCardsProps {
     totalGeneral: number
     totalBugs: number
     totalIdeas: number
     recentActivity: number
+    unprocessedCount: number
 }
 
-export default function StatsCards({ totalGeneral, totalBugs, totalIdeas, recentActivity }: StatsCardsProps) {
+export default function StatsCards({ totalGeneral, totalBugs, totalIdeas, recentActivity, unprocessedCount }: StatsCardsProps) {
     const stats = [
+        {
+            name: 'Unprocessed',
+            value: unprocessedCount,
+            icon: AlertCircle,
+            color: 'text-orange-600',
+            bgColor: 'bg-orange-100 dark:bg-orange-900/20',
+        },
         {
             name: 'Feedbacks',
             value: totalGeneral,
@@ -31,13 +39,6 @@ export default function StatsCards({ totalGeneral, totalBugs, totalIdeas, recent
             icon: Lightbulb,
             color: 'text-yellow-600',
             bgColor: 'bg-yellow-100 dark:bg-yellow-900/20',
-        },
-        {
-            name: 'Recent Activity (7d)',
-            value: recentActivity,
-            icon: Activity,
-            color: 'text-blue-600',
-            bgColor: 'bg-blue-100 dark:bg-blue-900/20',
         },
     ]
 

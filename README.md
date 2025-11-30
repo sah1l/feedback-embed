@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Feedback Integration Platform
+
+A comprehensive solution for collecting, managing, and acting on user feedback. This project consists of a powerful dashboard for management and a lightweight, embeddable widget for collection.
+
+## Features
+
+- **Feedback Dashboard**: Centralized hub to view, filter, and manage feedback.
+- **Embeddable Widget**: Lightweight, customizable widget to collect feedback directly from your users.
+- **Collaborative Tools**: Invite team members, assign roles, and comment on feedback.
+- **Project Management**: Manage multiple projects from a single interface.
+- **Supabase Integration**: Secure and scalable backend with real-time capabilities.
+
+## Tech Stack
+
+- **Frontend**: [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/)
+- **Widget**: [Preact](https://preactjs.com/), [Vite](https://vitejs.dev/)
+- **Backend/Database**: [Supabase](https://supabase.com/)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js (v18 or higher)
+- npm, yarn, pnpm, or bun
+- A Supabase account
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd feedback-integration
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+### Environment Setup
+
+1. Copy the example environment file:
+   ```bash
+   cp .env.example .env.local
+   ```
+
+2. Fill in your Supabase credentials and other configuration details in `.env.local`.
+
+### Database Setup
+
+1. Create a new Supabase project.
+2. Go to the SQL Editor in your Supabase dashboard.
+3. Copy the contents of `supabase_schema.sql` and run it.
+4. This will create all necessary tables, functions, and policies.
+
+## Running the Project
+
+### Dashboard
+
+To run the main dashboard application:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Widget
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The widget is located in the `widget` directory. To build or develop the widget:
 
-## Learn More
+1. Navigate to the widget directory:
+   ```bash
+   cd widget
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Install widget dependencies:
+   ```bash
+   npm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Run in development mode:
+   ```bash
+   npm run dev
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Build for production:
+   ```bash
+   npm run build
+   ```
 
-## Deploy on Vercel
+The built widget files will be in `widget/dist`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Widget Integration
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To integrate the widget into your website, add the following script tag to your HTML (replace `YOUR_PROJECT_ID` with your actual project ID):
+
+```html
+<script src="https://your-domain.com/widget.js?project_id=YOUR_PROJECT_ID"></script>
+```
+
+For local development, you can point the src to your local server.
+
+## License
+
+[MIT](LICENSE)

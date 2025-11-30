@@ -23,11 +23,11 @@ export default function GettingStarted() {
                                 1. Installation
                             </h2>
                             <p className="text-gray-600 dark:text-gray-300 mb-6">
-                                Add the following script tag to your application's <code className="text-indigo-600 dark:text-indigo-400 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">&lt;head&gt;</code> or <code className="text-indigo-600 dark:text-indigo-400 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">&lt;body&gt;</code>. This script loads the widget asynchronously.
+                                Add the following script tag to your application's <code className="text-indigo-600 dark:text-indigo-400 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">&lt;head&gt;</code> or <code className="text-indigo-600 dark:text-indigo-400 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">&lt;body&gt;</code>. Replace <code className="text-sm font-mono">YOUR_PROJECT_ID</code> with your actual project ID.
                             </p>
                             <div className="bg-gray-900 rounded-xl p-6 overflow-x-auto shadow-lg">
                                 <pre className="text-gray-100 text-sm font-mono">
-                                    <code>{`<script src="https://feedbacks.offsprint.xyz/widget.js"></script>`}</code>
+                                    <code>{`<script src="https://feedbacks.offsprint.xyz/widget.js?project_id=YOUR_PROJECT_ID"></script>`}</code>
                                 </pre>
                             </div>
                         </section>
@@ -35,16 +35,16 @@ export default function GettingStarted() {
                         {/* Configuration */}
                         <section>
                             <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-4">
-                                2. Configuration
+                                2. Configuration (Optional)
                             </h2>
                             <p className="text-gray-600 dark:text-gray-300 mb-6">
-                                Initialize the widget by defining the <code className="text-indigo-600 dark:text-indigo-400 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">window.FEEDBACK_CONFIG</code> object. You must provide your unique <strong>Project ID</strong>.
+                                You can optionally configure the widget using <code className="text-indigo-600 dark:text-indigo-400 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">window.FEEDBACK_CONFIG</code>. The <strong>Project ID</strong> is automatically loaded from the script URL.
                             </p>
                             <div className="bg-gray-900 rounded-xl p-6 overflow-x-auto shadow-lg mb-8">
                                 <pre className="text-gray-100 text-sm font-mono">
                                     <code>{`<script>
   window.FEEDBACK_CONFIG = {
-    project_id: "YOUR_PROJECT_ID", // Required
+    // project_id is loaded from the script URL
     external_user_id: "user_123",    // Optional: Identify your user
     hide_default_button: false,      // Optional: Hide the default floating button
     additional_info: {               // Optional: Any extra metadata
@@ -71,8 +71,8 @@ export default function GettingStarted() {
                                         <tr>
                                             <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 dark:text-white sm:pl-6 font-mono">project_id</td>
                                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400 font-mono">string</td>
-                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-indigo-600 dark:text-indigo-400 font-medium">Yes</td>
-                                            <td className="px-3 py-4 text-sm text-gray-500 dark:text-gray-400">Your unique project identifier from the dashboard.</td>
+                                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400 font-medium">No</td>
+                                            <td className="px-3 py-4 text-sm text-gray-500 dark:text-gray-400">Loaded automatically from the script URL. Can be overridden here.</td>
                                         </tr>
                                         <tr>
                                             <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 dark:text-white sm:pl-6 font-mono">external_user_id</td>

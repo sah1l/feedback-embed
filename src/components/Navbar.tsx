@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import UserMenu from './UserMenu'
 import NavLinks from './NavLinks'
 
+import NotificationBell from './notifications/NotificationBell'
+
 export default async function Navbar() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -22,9 +24,12 @@ export default async function Navbar() {
                             <NavLinks isLoggedIn={!!user} />
                         </div>
                     </div>
-                    <div className="hidden sm:ml-6 sm:flex sm:items-center">
+                    <div className="hidden sm:ml-6 sm:flex sm:items-center gap-4">
                         {user ? (
-                            <UserMenu user={user} />
+                            <>
+                                <NotificationBell />
+                                <UserMenu user={user} />
+                            </>
                         ) : (
                             <Link
                                 href="/login"

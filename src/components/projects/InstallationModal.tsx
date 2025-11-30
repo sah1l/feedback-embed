@@ -14,17 +14,12 @@ export default function InstallationModal({ isOpen, onClose, projectId }: Instal
 
     if (!isOpen) return null
 
-    const code = `<script>
-  window.FEEDBACK_CONFIG = {
-    project_id: "${projectId}"
-  };
-</script>
-<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/widget.js?project_id=${projectId}"></script>`
+    const code = `<script src="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/widget.js?project_id=${projectId}"></script>`
 
-    const userCode = `// Option 1: Direct Config (Recommended for SSR)
+    const userCode = `// Optional: Advanced Configuration
 <script>
   window.FEEDBACK_CONFIG = {
-    project_id: "${projectId}",
+    // project_id is loaded from the script URL
     external_user_id: "USER_ID", // Optional: Add if user is logged in
     additional_info: {           // Optional: Add metadata
       plan: "premium"

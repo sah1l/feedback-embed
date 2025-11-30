@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import ProjectHeader from '@/components/projects/ProjectHeader'
 import FeedbackTable from '@/components/projects/FeedbackTable'
+import ProjectTabs from '@/components/projects/ProjectTabs'
+import ProjectMembers from '@/components/projects/ProjectMembers'
 
 export const revalidate = 60;
 
@@ -31,6 +33,7 @@ export default async function ProjectPage({
     const supabase = await createClient()
     const { id } = await params
     const resolvedSearchParams = await searchParams
+    const tab = resolvedSearchParams.tab?.toString() || 'feedbacks'
 
     // Fetch project
     const { data: project } = await supabase
@@ -51,48 +54,59 @@ export default async function ProjectPage({
     const sort = resolvedSearchParams.sort?.toString() || 'created_at'
     const order = resolvedSearchParams.order?.toString() === 'asc' ? 'asc' : 'desc'
 
-    // Build Query
-    let dbQuery = supabase
-        .from('feedbacks')
-        .select('*', { count: 'exact' })
-        .eq('project_id', id)
+    let feedbacks = []
+    let count = 0
 
-    // Filter by Type
-    if (type !== 'all') {
-        dbQuery = dbQuery.eq('type', type)
+    if (tab === 'feedbacks') {
+        // Build Query
+        let dbQuery = supabase
+            .from('feedbacks')
+            .select('*', { count: 'exact' })
+            .eq('project_id', id)
+
+        // Filter by Type
+        if (type !== 'all') {
+            dbQuery = dbQuery.eq('type', type)
+        }
+
+        // Search (Simple ILIKE on message or email)
+        if (query) {
+            dbQuery = dbQuery.or(`message.ilike.%${query}%,external_user_id.ilike.%${query}%`)
+        }
+
+        // Sort
+        dbQuery = dbQuery.order(sort, { ascending: order === 'asc' })
+
+        // Pagination
+        const from = (page - 1) * itemsPerPage
+        const to = from + itemsPerPage - 1
+        dbQuery = dbQuery.range(from, to)
+
+        // Execute Query
+        const { data, count: totalCount } = await dbQuery
+        feedbacks = data || []
+        count = totalCount || 0
     }
-
-    // Search (Simple ILIKE on message or email)
-    if (query) {
-        dbQuery = dbQuery.or(`message.ilike.%${query}%,external_user_id.ilike.%${query}%`)
-    }
-
-    // Sort
-    dbQuery = dbQuery.order(sort, { ascending: order === 'asc' })
-
-    // Pagination
-    const from = (page - 1) * itemsPerPage
-    const to = from + itemsPerPage - 1
-    dbQuery = dbQuery.range(from, to)
-
-    // Execute Query
-    const { data: feedbacks, count } = await dbQuery
 
     return (
         <div className="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
             <div className="px-4 sm:px-0">
                 <ProjectHeader project={project} />
 
-                {/* Feedback List */}
                 <div className="mt-8">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Feedbacks</h3>
-                    <FeedbackTable
-                        feedbacks={feedbacks || []}
-                        projectId={id}
-                        totalCount={count || 0}
-                        currentPage={page}
-                        itemsPerPage={itemsPerPage}
-                    />
+                    <ProjectTabs projectId={id} />
+
+                    {tab === 'feedbacks' ? (
+                        <FeedbackTable
+                            feedbacks={feedbacks || []}
+                            projectId={id}
+                            totalCount={count || 0}
+                            currentPage={page}
+                            itemsPerPage={itemsPerPage}
+                        />
+                    ) : (
+                        <ProjectMembers projectId={id} />
+                    )}
                 </div>
             </div>
         </div>

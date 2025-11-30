@@ -36,6 +36,7 @@ export default async function Dashboard() {
     const totalBugs = feedbacks?.filter(f => f.type === 'bug').length || 0
     const totalIdeas = feedbacks?.filter(f => f.type === 'idea').length || 0
     const totalGeneral = feedbacks?.filter(f => f.type === 'feedback').length || 0
+    const unprocessedCount = feedbacks?.filter(f => f.status === 'new').length || 0
 
     // Recent Activity (Last 7 days)
     const sevenDaysAgo = new Date()
@@ -82,6 +83,7 @@ export default async function Dashboard() {
                     totalBugs={totalBugs}
                     totalIdeas={totalIdeas}
                     recentActivity={recentActivity}
+                    unprocessedCount={unprocessedCount}
                 />
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

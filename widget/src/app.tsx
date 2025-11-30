@@ -32,11 +32,34 @@ export function App() {
     };
   }, []);
 
-  // Read config from window
+  // Read config from window or script tag
   const getReporterInfo = () => {
     const config = (window.FEEDBACK_CONFIG || {}) as any;
+    let projectId = config.project_id;
+
+    // Check if projectId is missing or explicitly "undefined" string
+    if (!projectId || projectId === 'undefined') {
+      // Try to find it in script tags
+      const scripts = document.getElementsByTagName('script');
+      for (let i = 0; i < scripts.length; i++) {
+        const src = scripts[i].src;
+        if (src && src.includes('widget.js')) {
+          try {
+            const url = new URL(src);
+            const id = url.searchParams.get('project_id');
+            if (id) {
+              projectId = id;
+              break;
+            }
+          } catch (e) {
+            // Ignore invalid URLs
+          }
+        }
+      }
+    }
+
     return {
-      project_id: config.project_id,
+      project_id: projectId,
       external_user_id: config.external_user_id,
       additional_info: config.additional_info
     };
@@ -65,8 +88,6 @@ export function App() {
         additional_info
       };
 
-      console.log('Submitting feedback payload:', payload);
-
       const response = await fetch(API_URL, {
         method: 'POST',
         headers: {
@@ -94,14 +115,33 @@ export function App() {
 
   const handleScreenshot = async () => {
     setIsCapturing(true);
+    const modifiedImages: HTMLImageElement[] = [];
+
+    // 1. Pre-process images: Swap src to proxy
     try {
+      const images = document.querySelectorAll('img');
+      images.forEach((img) => {
+        if (img.src.includes('googleusercontent.com') || img.src.includes('gravatar.com')) {
+          // Save original src
+          img.dataset.originalSrc = img.src;
+
+          // Use proxy
+          const proxyBase = API_URL.replace('/api/feedback', '/api/proxy-image');
+          img.src = `${proxyBase}?url=${encodeURIComponent(img.src)}`;
+          img.crossOrigin = 'anonymous';
+
+          modifiedImages.push(img);
+        }
+      });
+
+      // Allow a brief moment for DOM updates if needed, though usually not required for src change to trigger
+      // html-to-image waits for images to load by default.
+
       const dataUrl = await toPng(document.body, {
         cacheBust: false,
         skipFonts: true,
-        // Use a transparent 1x1 pixel as placeholder for images that fail to load (CORS issues)
         imagePlaceholder: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
         filter: (node) => {
-          // Exclude the widget container
           if (node instanceof HTMLElement && node.id === 'offsprint-feedback-widget') {
             return false;
           }
@@ -110,11 +150,17 @@ export function App() {
       });
 
       setScreenshot(dataUrl);
-      showToast('success', 'Screenshot captured successfully!');
     } catch (error) {
       console.error('Screenshot failed:', error);
-      showToast('error', 'Screenshot capture failed. You can upload an image manually.');
     } finally {
+      // 3. Revert images
+      modifiedImages.forEach((img) => {
+        if (img.dataset.originalSrc) {
+          img.src = img.dataset.originalSrc;
+          img.removeAttribute('crossOrigin');
+          delete img.dataset.originalSrc;
+        }
+      });
       setIsCapturing(false);
     }
   };
